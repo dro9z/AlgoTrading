@@ -5,6 +5,7 @@ import json
 import logging
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
@@ -88,7 +89,7 @@ class BinanceProvider(OHLCVProvider):
 
         while remaining > 0:
             params["limit"] = min(remaining, self.MAX_PER_REQUEST)
-            query = urllib.request.urlencode(params)
+            query = urllib.parse.urlencode(params)
             url = f"{self.BASE_URL}?{query}"
 
             logger.info("Requesting %s (remaining=%d)", url[:120], remaining)
@@ -163,18 +164,19 @@ class BinanceProvider(OHLCVProvider):
         return df
 
 
-def get_provider(source: str) -> OHLCVProvider:
-    """Factory to get an OHLCV provider by name.
-
-    Parameters
-    ----------
-    source:
-        Provider identifier. Currently only ``"binance"`` is supported.
-
-    Returns
-    -------
-    OHLCVProvider
-    """
+def get_provider(
+    source: str,
+    api_key: str = "",
+    secret_key: str = "",
+) -> OHLCVProvider:
     if source.lower() == "binance":
         return BinanceProvider()
-    raise ValueError(f"Unknown OHLCV provider: {source!r}. Supported: 'binance'")
+    if source.lower() == "alpaca":
+        from data.providers.alpaca_provider import AlpacaProvider
+        return AlpacaProvider(api_key=api_key, secret_key=secret_key, paper=True)
+    if source.lower() in ("yahoo", "yfinance"):
+        from data.providers.yahoo_provider import YahooProvider
+        return YahooProvider()
+    raise ValueError(
+        f"Unknown OHLCV provider: {source!r}. Supported: 'binance', 'alpaca', 'yahoo'"
+    )

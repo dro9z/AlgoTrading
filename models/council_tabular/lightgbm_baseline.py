@@ -309,8 +309,13 @@ class LightGBMBaseline:
             Path to saved model file.
         """
         booster = lgb.Booster(model_file=str(path))
-        self._model._Booster = booster
-        self._model._n_classes = 2
+        model = lgb.LGBMClassifier()
+        model._Booster = booster
+        model._n_classes = 2
+        model.fitted_ = True
+        model._fitted = True
+        model._feature_name = booster.feature_name()
+        self._model = model
         meta_path = path.with_suffix(".features.json")
         if meta_path.exists():
             with open(meta_path, encoding="utf-8") as f:

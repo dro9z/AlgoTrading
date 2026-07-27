@@ -29,7 +29,6 @@ def setup_logging(
         The configured root logger.
     """
     root = logging.getLogger()
-    # Avoid duplicate handlers on repeated calls
     root.handlers.clear()
     root.setLevel(level)
 
@@ -43,8 +42,16 @@ def setup_logging(
     if run_dir is not None:
         run_dir.mkdir(parents=True, exist_ok=True)
         fh = logging.FileHandler(run_dir / "run.log", encoding="utf-8")
-        fh.setLevel(level)
+        fh.setLevel(logging.DEBUG)
         fh.setFormatter(formatter)
         root.addHandler(fh)
+
+    # Always ensure logs directory exists for paper trading logs
+    logs_dir = Path("logs")
+    logs_dir.mkdir(exist_ok=True)
+    pf = logging.FileHandler(logs_dir / "paper_trading.log", encoding="utf-8")
+    pf.setLevel(logging.INFO)
+    pf.setFormatter(formatter)
+    root.addHandler(pf)
 
     return root

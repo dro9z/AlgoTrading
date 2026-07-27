@@ -1,0 +1,57 @@
+[data]
+source = "alpaca"
+symbol = "AAPL"
+interval = "1h"
+rows = 5000
+
+[paper_trading]
+enabled = true
+initial_capital = 100000.0
+check_interval_seconds = 300
+probability_threshold = 0.55
+
+[market_hours]
+timezone = "US/Eastern"
+open_hour = 9
+open_minute = 30
+close_hour = 16
+close_minute = 0
+
+[risk_management]
+max_drawdown_pct = 10.0
+max_loss_per_trade_pct = 2.0
+stop_loss_pct = 3.0
+take_profit_pct = 6.0
+max_consecutive_losses = 5
+cooldown_minutes = 60
+emergency_stop_pct = 15.0
+
+[scheduler]
+retrain_day = "sunday"
+retrain_hour = 2
+retrain_lookback_days = 90
+min_trades_for_retrain = 50
+
+[features]
+sma_windows = [10, 20, 50]
+ema_windows = [12, 26]
+rsi_window = 14
+atr_window = 14
+macd_fast = 12
+macd_slow = 26
+macd_signal = 9
+
+[target]
+horizon_candles = 24
+return_threshold = 0.005
+
+[model]
+n_estimators = 300
+learning_rate = 0.05
+num_leaves = 31
+random_state = 42
+
+[paths]
+duckdb = "data/processed/trading.duckdb"
+experiments = "experiments"
+logs = "logs"
